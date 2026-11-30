@@ -4,12 +4,25 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace ifc_tools
 {
 
 struct RotationUtils
 {
+    template <typename T>
+    static T radians(const T& angle)
+    {
+        return angle * (std::numbers::pi / 180.0);
+    }
+
+    template <typename T>
+    static T degrees(const T& angle)
+    {
+        return angle * (180.0 / std::numbers::pi);
+    }
+
     template <typename T>
     static Eigen::Quaternion<T> exp(const Eigen::Matrix<T, 3, 1>& rotation_vector)
     {
