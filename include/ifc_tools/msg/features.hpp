@@ -30,6 +30,11 @@ class FeaturesUtils : public MessageConverter<ifc_msgs::msg::Features, Features>
 public:
     std::optional<Features> convert(const ifc_msgs::msg::Features& message) const override
     {
+        if (message.frozen)
+        {
+            return std::nullopt;
+        }
+
         for (const float value : message.affine)
         {
             if (!std::isfinite(value))

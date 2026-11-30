@@ -64,6 +64,13 @@ if(BUILD_TESTING)
     target_include_directories(ifc_tools_terrain_grid PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
     target_link_libraries(ifc_tools_terrain_grid PRIVATE Eigen3::Eigen)
     add_test(NAME ifc_tools_terrain_grid COMMAND ifc_tools_terrain_grid)
+    add_executable(ifc_tools_camera_utils test/common/test_camera_utils.cpp)
+    target_include_directories(ifc_tools_camera_utils PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    add_test(NAME ifc_tools_camera_utils COMMAND ifc_tools_camera_utils)
+    add_executable(ifc_tools_rotation_utils test/common/test_rotation_utils.cpp)
+    target_include_directories(ifc_tools_rotation_utils PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_link_libraries(ifc_tools_rotation_utils PRIVATE Eigen3::Eigen)
+    add_test(NAME ifc_tools_rotation_utils COMMAND ifc_tools_rotation_utils)
 endif()
 
 install(
