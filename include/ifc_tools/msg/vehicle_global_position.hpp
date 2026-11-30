@@ -1,5 +1,6 @@
 #pragma once
 
+#include <ifc_tools/common/rotation_utils.hpp>
 #include <ifc_tools/processing/interpolator.hpp>
 #include <ifc_tools/receiver/buffered_receiver.hpp>
 
@@ -10,7 +11,6 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
-#include <numbers>
 #include <optional>
 #include <utility>
 
@@ -54,18 +54,16 @@ public:
     VehicleGlobalPosition interpolate(const VehicleGlobalPosition& a, const VehicleGlobalPosition& b, float alpha) const override
     {
         const double t = static_cast<double>(alpha);
-        constexpr double to_rad = std::numbers::pi / 180.0;
-
         const auto to_vector = [](double latitude, double longitude)
         {
-            const double lat = latitude * to_rad;
-            const double lon = longitude * to_rad;
+            const double lat = RotationUtils::radians(latitude);
+            const double lon = RotationUtils::radians(longitude);
             return Eigen::Vector3d(std::cos(lat) * std::cos(lon), std::cos(lat) * std::sin(lon), std::sin(lat));
         };
 
         const auto to_lat_lon = [](const Eigen::Vector3d& n)
         {
-            return std::pair<double, double> {std::atan2(n.z(), std::hypot(n.x(), n.y())) / to_rad, std::atan2(n.y(), n.x()) / to_rad};
+            return std::pair<double, double> {RotationUtils::degrees(std::atan2(n.z(), std::hypot(n.x(), n.y()))), RotationUtils::degrees(std::atan2(n.y(), n.x()))};
         };
 
         const Eigen::Vector3d n = ((1.0 - t) * to_vector(a.latitude, a.longitude) + t * to_vector(b.latitude, b.longitude)).normalized();

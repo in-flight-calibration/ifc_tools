@@ -5,7 +5,7 @@
     <version>0.0.0</version>
     <description>Shared ROS 2 and OpenCV utilities for the IFC workspace.</description>
     <maintainer email="wgajda@todo.todo">wgajda</maintainer>
-    <license>TODO</license>
+    <license>Apache-2.0</license>
 
     <buildtool_depend>ament_cmake</buildtool_depend>
     <depend>eigen</depend>
