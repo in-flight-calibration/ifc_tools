@@ -4,7 +4,8 @@
 #include <ifc_tools/processing/interpolator.hpp>
 #include <ifc_tools/receiver/buffered_receiver.hpp>
 
-#include <px4_msgs/msg/vehicle_global_position.hpp>
+#include <ifc_msgs/msg/autopilot_global_position.hpp>
+#include <rclcpp/time.hpp>
 
 #include <Eigen/Dense>
 
@@ -17,7 +18,7 @@
 namespace ifc_tools
 {
 
-struct VehicleGlobalPosition
+struct AutopilotGlobalPosition
 {
     int64_t timestamp = 0;
     double latitude = std::numeric_limits<double>::quiet_NaN();
@@ -25,33 +26,23 @@ struct VehicleGlobalPosition
     float altitude_amsl = std::numeric_limits<float>::quiet_NaN();
 };
 
-using VehicleGlobalPositionReceiver = BufferedReceiver<px4_msgs::msg::VehicleGlobalPosition, VehicleGlobalPosition>;
+using AutopilotGlobalPositionReceiver = BufferedReceiver<ifc_msgs::msg::AutopilotGlobalPosition, AutopilotGlobalPosition>;
 
-class VehicleGlobalPositionUtils
-    : public MessageConverter<px4_msgs::msg::VehicleGlobalPosition, VehicleGlobalPosition>,
-      public InterpolationMethod<VehicleGlobalPosition>
+class AutopilotGlobalPositionUtils
+    : public MessageConverter<ifc_msgs::msg::AutopilotGlobalPosition, AutopilotGlobalPosition>,
+      public InterpolationMethod<AutopilotGlobalPosition>
 {
 public:
-    std::optional<VehicleGlobalPosition> convert(const px4_msgs::msg::VehicleGlobalPosition& message) const override
+    std::optional<AutopilotGlobalPosition> convert(const ifc_msgs::msg::AutopilotGlobalPosition& message) const override
     {
-        VehicleGlobalPosition result;
-        result.timestamp = static_cast<int64_t>(message.timestamp_sample) * 1000;
-
-        if (message.lat_lon_valid)
-        {
-            result.latitude = message.lat;
-            result.longitude = message.lon;
-        }
-
-        if (message.alt_valid)
-        {
-            result.altitude_amsl = message.alt;
-        }
-
-        return result;
+        return AutopilotGlobalPosition{
+            rclcpp::Time(message.header.stamp).nanoseconds(),
+            message.latitude,
+            message.longitude,
+            message.altitude};
     }
 
-    VehicleGlobalPosition interpolate(const VehicleGlobalPosition& a, const VehicleGlobalPosition& b, float alpha) const override
+    AutopilotGlobalPosition interpolate(const AutopilotGlobalPosition& a, const AutopilotGlobalPosition& b, float alpha) const override
     {
         const double t = static_cast<double>(alpha);
         const auto to_vector = [](double latitude, double longitude)

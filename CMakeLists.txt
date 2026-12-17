@@ -13,7 +13,6 @@ find_package(ament_cmake REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(ifc_msgs REQUIRED)
 find_package(OpenCV REQUIRED COMPONENTS core imgproc highgui)
-find_package(px4_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(image_transport REQUIRED)
 find_package(cv_bridge REQUIRED)
@@ -31,7 +30,6 @@ target_link_libraries(ifc_tools INTERFACE
     Eigen3::Eigen
     ifc_msgs::ifc_msgs__rosidl_typesupport_cpp
     ${OpenCV_LIBS}
-    px4_msgs::px4_msgs__rosidl_typesupport_cpp
     rclcpp::rclcpp
     image_transport::image_transport
     cv_bridge::cv_bridge
@@ -83,6 +81,6 @@ install(
 )
 
 ament_export_targets(export_ifc_tools)
-ament_export_dependencies(Eigen3 ifc_msgs OpenCV px4_msgs rclcpp image_transport cv_bridge sensor_msgs)
+ament_export_dependencies(Eigen3 ifc_msgs OpenCV rclcpp image_transport cv_bridge sensor_msgs)
 
 ament_package()
