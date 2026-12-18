@@ -35,10 +35,12 @@ public:
         INVALID
     };
 
-    explicit KalmanFilter(const KalmanFilterParameters& params = KalmanFilterParameters())
+    explicit KalmanFilter(const KalmanFilterParameters& params)
         : _params(params)
     {
     }
+
+    explicit KalmanFilter(KalmanFilterParameters&&) = delete;
 
     virtual ~KalmanFilter() = default;
 
@@ -106,7 +108,7 @@ protected:
     virtual Covariance process_noise(double dt) const = 0;
 
 private:
-    const KalmanFilterParameters _params;
+    const KalmanFilterParameters& _params;
 };
 
 }

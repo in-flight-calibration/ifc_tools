@@ -16,8 +16,8 @@ bool check(bool condition, const char* name)
 class RandomWalk final : public ifc_tools::KalmanFilter<1>
 {
 public:
-    explicit RandomWalk(double noise_per_s, double innovation_gate = std::numeric_limits<double>::infinity())
-        : KalmanFilter({.innovation_gate = innovation_gate}),
+    RandomWalk(double noise_per_s, const ifc_tools::KalmanFilterParameters& params)
+        : KalmanFilter(params),
           _noise_per_s(noise_per_s)
     {
     }
@@ -44,6 +44,12 @@ private:
 
 class ConstantVelocity final : public ifc_tools::KalmanFilter<2>
 {
+public:
+    explicit ConstantVelocity(const ifc_tools::KalmanFilterParameters& params)
+        : KalmanFilter(params)
+    {
+    }
+
 protected:
     Covariance transition(double dt) const override
     {
@@ -63,8 +69,10 @@ protected:
 int main()
 {
     bool ok = true;
+    const ifc_tools::KalmanFilterParameters ungated;
+    const ifc_tools::KalmanFilterParameters gate{.innovation_gate = 3.0};
 
-    RandomWalk walk(2.0);
+    RandomWalk walk(2.0, ungated);
     walk.initialize(RandomWalk::State::Constant(10.0), RandomWalk::Covariance::Constant(4.0));
     walk.predict(0.5);
     ok &= check(walk.state()(0) == 10.0 && walk.covariance()(0, 0) == 5.0, "predict keeps the state and adds the process noise");
@@ -79,13 +87,13 @@ int main()
     ok &= check(walk.correct(std::numeric_limits<double>::quiet_NaN(), 1.0) == RandomWalk::Correction::INVALID, "a NaN measurement is invalid");
     ok &= check(walk.state()(0) == 12.0 && walk.covariance()(0, 0) == 2.5, "an invalid measurement leaves the state unchanged");
 
-    RandomWalk gated(0.0, 3.0);
+    RandomWalk gated(0.0, gate);
     gated.initialize(RandomWalk::State::Zero(), RandomWalk::Covariance::Constant(3.0));
     ok &= check(gated.correct(3.0 * 2.0 + 0.01, 1.0) == RandomWalk::Correction::REJECTED, "a measurement outside the innovation gate is rejected");
     ok &= check(gated.state()(0) == 0.0 && gated.covariance()(0, 0) == 3.0, "a rejected measurement leaves the state unchanged");
     ok &= check(gated.correct(3.0 * 2.0 - 0.01, 1.0) == RandomWalk::Correction::ACCEPTED, "a measurement inside the innovation gate is accepted");
 
-    RandomWalk constant(0.0);
+    RandomWalk constant(0.0, ungated);
     constant.initialize(RandomWalk::State::Zero(), RandomWalk::Covariance::Constant(100.0));
 
     for (int i = 0; i < 100; ++i)
@@ -95,7 +103,7 @@ int main()
 
     ok &= check(std::abs(constant.state()(0) - 7.0) < 0.05 && constant.covariance()(0, 0) < 0.011, "converges on a constant value");
 
-    ConstantVelocity motion;
+    ConstantVelocity motion(ungated);
     motion.initialize(ConstantVelocity::State::Zero(), ConstantVelocity::Covariance::Identity() * 1e6);
     const ConstantVelocity::Observation<1> position = (ConstantVelocity::Observation<1>() << 1.0, 0.0).finished();
 
